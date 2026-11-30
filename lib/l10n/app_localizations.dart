@@ -625,6 +625,8 @@ abstract class AppLocalizations {
   /// **'Your farm, at a glance'**
   String get farmAtAGlance;
 
+  String get specialists;
+
   /// No description provided for @todaysActivities.
   ///
   /// In en, this message translates to:
@@ -634,7 +636,7 @@ abstract class AppLocalizations {
   /// No description provided for @cropSchedule.
   ///
   /// In en, this message translates to:
-  /// **'Crop Schedule'**
+  /// **'Crop Prescription'**
   String get cropSchedule;
 
   /// No description provided for @viewTodaysTasks.
@@ -706,7 +708,7 @@ abstract class AppLocalizations {
   /// No description provided for @cropAdvice.
   ///
   /// In en, this message translates to:
-  /// **'Crop Advice'**
+  /// **'Crop Schedule'**
   String get cropAdvice;
 
   /// No description provided for @gallery.
@@ -1282,7 +1284,7 @@ abstract class AppLocalizations {
   /// No description provided for @cropScheduleLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Unable to load crop schedule. Please try again.'**
+  /// **'Unable to load crop prescription. Please try again.'**
   String get cropScheduleLoadError;
 
   /// No description provided for @unableToLoadSchedules.
@@ -1294,13 +1296,13 @@ abstract class AppLocalizations {
   /// No description provided for @noCropSchedule.
   ///
   /// In en, this message translates to:
-  /// **'No Crop Schedule'**
+  /// **'No Crop Prescription'**
   String get noCropSchedule;
 
   /// No description provided for @noCropSchedulesAvailable.
   ///
   /// In en, this message translates to:
-  /// **'There are currently no crop schedules available.'**
+  /// **'There are currently no crop prescriptions available.'**
   String get noCropSchedulesAvailable;
 
   /// No description provided for @hideDetails.
@@ -1408,7 +1410,7 @@ abstract class AppLocalizations {
   /// No description provided for @availableCropScheduleCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 crop schedule available} other{{count} crop schedules available}}'**
+  /// **'{count, plural, =1{1 crop prescription available} other{{count} crop prescriptions available}}'**
   String availableCropScheduleCount(int count);
 
   /// No description provided for @scheduleStepCount.
@@ -1606,7 +1608,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSchedulesMatchFilters.
   ///
   /// In en, this message translates to:
-  /// **'No crop schedules match the selected filters.'**
+  /// **'No crop prescriptions match the selected filters.'**
   String get noSchedulesMatchFilters;
 
   /// No description provided for @scheduleTimelineHint.
@@ -1756,7 +1758,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSchedulesForDate.
   ///
   /// In en, this message translates to:
-  /// **'No crop schedules available for {date}.'**
+  /// **'No crop prescriptions available for {date}.'**
   String noSchedulesForDate(String date);
 
   /// No description provided for @plotNameValue.

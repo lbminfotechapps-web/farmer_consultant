@@ -19,6 +19,8 @@ class CropScheduleBloc extends Bloc<CropScheduleEvent, CropScheduleState> {
     on<RefreshCropSchedulesEvent>(_onRefreshCropSchedules);
     on<FarmerSuccessStoryEvent>(_onFarmerSuccessStory);
     on<UpdateNotificationStatusEvent>(_onUpdateNotificationStatus);
+
+    on<GetSpecialistListEvent>(_ongetSpecialist);
   }
 
   // =========================================================
@@ -265,6 +267,40 @@ class CropScheduleBloc extends Bloc<CropScheduleEvent, CropScheduleState> {
       debugPrint('Update Notification Status Error: $e');
       debugPrintStack(stackTrace: stackTrace);
 
+      emit(
+        state.copyWith(
+          status: CropScheduleStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  FutureOr<void> _ongetSpecialist(
+    GetSpecialistListEvent event,
+    Emitter<CropScheduleState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        status: CropScheduleStatus.loading,
+        schedules: [],
+        clearErrorMessage: true,
+      ),
+    );
+
+    try {
+      final specialist = await getCropSchedules.getSpecialistList(
+        event.farmerId,
+      );
+
+      emit(
+        state.copyWith(
+          status: CropScheduleStatus.success,
+          specialistList: specialist,
+          clearErrorMessage: true,
+        ),
+      );
+    } catch (e) {
       emit(
         state.copyWith(
           status: CropScheduleStatus.failure,

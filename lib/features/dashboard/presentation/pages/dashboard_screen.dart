@@ -11,6 +11,7 @@ import 'package:farmer_consultant/features/crop_schedule/presentation/bloc/crop_
 import 'package:farmer_consultant/features/crop_schedule/presentation/bloc/crop_state.dart';
 import 'package:farmer_consultant/features/dashboard/presentation/home_bloc/crop_schedule_bloc.dart';
 import 'package:farmer_consultant/features/dashboard/presentation/home_bloc/crop_schedule_event.dart';
+import 'package:farmer_consultant/features/dashboard/presentation/home_bloc/crop_schedule_state.dart';
 import 'package:farmer_consultant/features/dashboard/presentation/widgets/dashboarrd_menu.dart';
 import 'package:farmer_consultant/features/dashboard/presentation/widgets/farmer_banner.dart';
 import 'package:farmer_consultant/features/notification/presentation/bloc/notification_bloc.dart';
@@ -22,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:farmer_consultant/l10n/app_localizations.dart';
 
 import '../widgets/dashboard_activity_card.dart';
@@ -87,6 +89,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _loadSchedules();
+      _loadSpecialists();
       _loadNotifications();
       _loadWeather();
     });
@@ -194,6 +197,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     try {
       await Future.wait([
         _loadSchedules(waitForResult: true),
+        _loadSpecialists(),
         _loadNotifications(waitForResult: true),
         _loadWeather(),
       ]);
@@ -201,6 +205,25 @@ class _DashboardScreenState extends State<DashboardScreen>
       if (mounted) {
         _showMessage('Unable to refresh dashboard. Please try again.');
       }
+    }
+  }
+
+  Future<void> _loadSpecialists() async {
+    final farmerId = (await SecureStorage.instance.getFarmerId()).trim();
+    if (!mounted || farmerId.isEmpty) return;
+    context.read<CropScheduleBloc>().add(
+      GetSpecialistListEvent(farmerId: farmerId),
+    );
+  }
+
+  Future<void> _openSpecialistDialer(String number) async {
+    final phone = number.trim();
+    if (phone.isEmpty) return;
+    try {
+      final opened = await launchUrl(Uri(scheme: 'tel', path: phone));
+      if (!opened && mounted) _showMessage('Unable to open the dialer.');
+    } catch (_) {
+      if (mounted) _showMessage('Unable to open the dialer.');
     }
   }
 
@@ -356,6 +379,132 @@ class _DashboardScreenState extends State<DashboardScreen>
                   const SizedBox(height: 16),
                   const FarmingBanner(),
                   const SizedBox(height: 26),
+                  BlocBuilder<CropScheduleBloc, CropScheduleState>(
+                    buildWhen: (previous, current) =>
+                        previous.specialistList != current.specialistList,
+                    builder: (context, state) {
+                      final response = state.specialistList;
+                      if (response == null ||
+                          !response.status ||
+                          response.result.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 4,
+                                height: 18,
+                                decoration: BoxDecoration(
+                                  color: colors.primary,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              const SizedBox(width: 9),
+                              Text(
+                                strings.specialists,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.onSurface,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          SizedBox(
+                            height: 58,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: response.result.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 12),
+                              itemBuilder: (context, index) {
+                                final specialist = response.result[index];
+                                return Container(
+                                  width: 185,
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: colors.surface,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: colors.outlineVariant.withValues(alpha: 0.55),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 32,
+                                        height: 32,
+                                        decoration: BoxDecoration(
+                                          color: colors.primaryContainer,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Icon(
+                                          Icons.person_outline_rounded,
+                                          color: colors.onPrimaryContainer,
+                                          size: 18,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              specialist.adminName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                height: 1.2,
+                                                fontWeight: FontWeight.w700,
+                                                color: colors.onSurface,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            InkWell(
+                                              onTap: specialist.mobileNo.trim().isEmpty
+                                                  ? null
+                                                  : () => _openSpecialistDialer(specialist.mobileNo),
+                                              child: Row(
+                                              children: [
+                                                Icon(Icons.phone_outlined, size: 15, color: colors.primary),
+                                                const SizedBox(width: 5),
+                                                Expanded(
+                                                  child: Text(
+                                                    specialist.mobileNo,
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: colors.onSurfaceVariant,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      );
+                    },
+                  ),
                   Row(
                     children: [
                       Container(

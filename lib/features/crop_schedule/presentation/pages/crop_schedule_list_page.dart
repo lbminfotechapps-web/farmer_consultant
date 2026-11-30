@@ -8,6 +8,7 @@ import 'package:farmer_consultant/features/crop_schedule/presentation/bloc/crop_
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:farmer_consultant/features/crop_schedule/presentation/widgets/dealer_list.dart';
 
 // Add your existing project imports:
 // import '.../crop_bloc.dart';
@@ -953,7 +954,10 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
 
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Wrap(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
               spacing: 6,
               runSpacing: 5,
               children: [
@@ -993,6 +997,13 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
                         ),
                       ],
                     ),
+                  ),
+              ],
+                ),
+                if (schedule.outlateName.trim().isNotEmpty)
+                  DealerList(
+                    key: ValueKey(schedule.scheduleId),
+                    value: schedule.outlateName,
                   ),
               ],
             ),
@@ -1494,3 +1505,4 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
     );
   }
 }
+

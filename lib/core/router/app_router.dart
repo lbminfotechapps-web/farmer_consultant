@@ -15,6 +15,7 @@ import 'package:farmer_consultant/features/login/presentation/pages/profile_scre
 import 'package:farmer_consultant/features/notification/presentation/pages/notifications.dart';
 import 'package:farmer_consultant/features/products/domain/entity/fertilizer_category_entity.dart';
 import 'package:farmer_consultant/features/products/domain/entity/fertilizer_product_entity.dart';
+import 'package:farmer_consultant/features/products/presentation/pages/enquiry_page.dart';
 import 'package:farmer_consultant/features/products/presentation/pages/product_details.dart';
 import 'package:farmer_consultant/features/products/presentation/pages/product_list.dart';
 import 'package:farmer_consultant/features/products/presentation/pages/products_screen.dart';
@@ -236,6 +237,20 @@ class AppRouter {
           );
         },
         // builder: (context, state) => const (),
+      ),
+
+      GoRoute(
+        path: productEnquiry,
+        name: 'productEnquiry',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+
+          final String productId = extra?['productId']?.toString() ?? '';
+
+          final String productName = extra?['productName']?.toString() ?? '';
+
+          return EnquiryPage(productId: productId, productName: productName);
+        },
       ),
 
       StatefulShellRoute.indexedStack(

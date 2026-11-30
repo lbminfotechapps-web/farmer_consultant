@@ -7,6 +7,10 @@ class LoginEntity {
   final String address;
   final String taluka;
   final String state;
+  final String stateId;
+  final String districtId;
+  final String talukaId;
+  final String district;
 
   const LoginEntity({
     required this.status,
@@ -17,6 +21,10 @@ class LoginEntity {
     required this.address,
     required this.taluka,
     required this.state,
+    this.stateId = '',
+    this.districtId = '',
+    this.talukaId = '',
+    this.district = '',
   });
 
   // Parse complete login API response
@@ -41,6 +49,10 @@ class LoginEntity {
       address: result['fld_address']?.toString() ?? '',
       taluka: result['taluka_name']?.toString() ?? '',
       state: result['state_name']?.toString() ?? '',
+      stateId: result['fld_state_id']?.toString() ?? '',
+      districtId: result['fld_dist_id']?.toString() ?? '',
+      talukaId: result['fld_taluka_id']?.toString() ?? '',
+      district: result['dist_name']?.toString() ?? '',
     );
   }
 
@@ -55,7 +67,11 @@ class LoginEntity {
         'fld_mobile_no': mobileNo,
         'fld_address': address,
         'taluka_name':taluka,
-        'state_name':state
+        'state_name':state,
+        'fld_state_id': stateId,
+        'fld_dist_id': districtId,
+        'fld_taluka_id': talukaId,
+        'dist_name': district,
       },
     };
   }
@@ -70,6 +86,10 @@ class LoginEntity {
     String? address,
     String? taluka,
      String? state,
+    String? stateId,
+    String? districtId,
+    String? talukaId,
+    String? district,
   }) {
     return LoginEntity(
       status: status ?? this.status,
@@ -79,7 +99,11 @@ class LoginEntity {
       mobileNo: mobileNo ?? this.mobileNo,
       address: address ?? this.address,
       taluka: taluka??this.taluka,
-      state: state??this.state
+      state: state??this.state,
+      stateId: stateId ?? this.stateId,
+      districtId: districtId ?? this.districtId,
+      talukaId: talukaId ?? this.talukaId,
+      district: district ?? this.district,
     );
   }
 }

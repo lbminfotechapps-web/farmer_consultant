@@ -52,6 +52,7 @@ class ScheduleEntity {
   final String cropId;
   final String cropName;
   final String plotName;
+    final String outlateName;
   final List<ScheduleDetailEntity> details;
 
   const ScheduleEntity({
@@ -65,5 +66,6 @@ class ScheduleEntity {
     required this.cropName,
     required this.plotName,
     required this.details,
+    required this.outlateName
   });
 }

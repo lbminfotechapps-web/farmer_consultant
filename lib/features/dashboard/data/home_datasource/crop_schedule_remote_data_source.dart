@@ -5,6 +5,7 @@ import 'package:farmer_consultant/core/api_constant/api_client.dart';
 import 'package:farmer_consultant/core/api_constant/dio_client.dart';
 import 'package:farmer_consultant/features/dashboard/data/home_model/crop_schedule_model.dart';
 import 'package:farmer_consultant/features/dashboard/data/home_model/success_story_model.dart';
+import 'package:farmer_consultant/features/dashboard/data/home_model/visit_report_model.dart';
 import 'package:flutter/material.dart';
 
 class CropScheduleRemoteDataSource {
@@ -129,7 +130,7 @@ class CropScheduleRemoteDataSource {
           'startLimit': startLimit,
         }),
       );
-print('========== SUCCESS STORY RESPONSE ==========');
+      print('========== SUCCESS STORY RESPONSE ==========');
       print('Status Code: ${response.statusCode}');
       print('Response Data: ${response.data}');
       final dynamic decodedData = response.data is String
@@ -173,6 +174,30 @@ print('========== SUCCESS STORY RESPONSE ==========');
       debugPrint('Update Notification Status Error: $e');
       debugPrintStack(stackTrace: stackTrace);
 
+      rethrow;
+    }
+  }
+
+  Future<VisitReportModel> getSpecialistList(String farmerId) async {
+    try {
+      final response = await dioClient.client.post(
+        ApiClient.getSpecialistList,
+        data: FormData.fromMap({'farmerId': farmerId}),
+      );
+      print('========== SPECIALIST LIST RESPONSE ==========');
+      print('Status Code: ${response.statusCode}');
+      print('Response Data: ${response.data}');
+      final dynamic decodedData = response.data is String
+          ? jsonDecode(response.data as String)
+          : response.data;
+
+      if (decodedData is! Map) {
+        throw const FormatException('Invalid Get Specialist list response');
+      }
+
+      return VisitReportModel.fromJson(Map<String, dynamic>.from(decodedData));
+    } catch (e) {
+      debugPrint('Get Specialist List Error: $e');
       rethrow;
     }
   }

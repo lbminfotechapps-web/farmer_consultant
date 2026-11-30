@@ -1,3 +1,11 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'package:video_player/video_player.dart';
+
 import 'package:farmer_consultant/l10n/app_localizations.dart';
 import 'package:farmer_consultant/core/widgets/appbar.dart';
 import 'package:farmer_consultant/features/dashboard/doman/home_entity/success_story_entity.dart';
@@ -7,7 +15,8 @@ import 'package:farmer_consultant/features/dashboard/presentation/home_bloc/crop
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:video_player/video_player.dart';
+import 'package:video_compress/video_compress.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class FarmerSuccessStories extends StatefulWidget {
   final String farmerId;
@@ -396,7 +405,9 @@ class _FarmerSuccessStoriesState extends State<FarmerSuccessStories> {
     final theme = Theme.of(context);
 
     final url = story.videoUrl.trim();
+    // print('URLLLLLL $url');
     final uri = Uri.tryParse(url);
+    // print('URLLLLLL111 $uri');
 
     final canPlay =
         uri != null &&
@@ -413,11 +424,18 @@ class _FarmerSuccessStoriesState extends State<FarmerSuccessStories> {
         ? AppLocalizations.of(context)!.storiesFarmer
         : story.farmerName.trim();
 
-    void openVideo() {
+    Future<void> openVideo() async {
       if (!canPlay) return;
-
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => SuccessStoryVideoPage(url: url)),
+      try {
+        if (await launchUrl(uri!, mode: LaunchMode.externalApplication)) return;
+      } catch (error) {
+        debugPrint('Could not open success story video: $error');
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.storiesVideoError),
+        ),
       );
     }
 
@@ -533,8 +551,8 @@ class _FarmerSuccessStoriesState extends State<FarmerSuccessStories> {
           // CROP AND PRODUCT DETAILS
           if (crops.isNotEmpty || story.usedProduct.trim().isNotEmpty)
             Container(
-              margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-              padding: const EdgeInsets.all(10),
+              margin: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: Color.alphaBlend(
                   colors.primary.withValues(alpha: 0.06),
@@ -551,16 +569,16 @@ class _FarmerSuccessStoriesState extends State<FarmerSuccessStories> {
                       Icons.eco_outlined,
                       AppLocalizations.of(context)!.storiesCropName,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 3),
 
                     Wrap(
                       spacing: 7,
-                      runSpacing: 7,
+                      runSpacing: 4,
                       children: crops.map((crop) {
                         return Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 11,
-                            vertical: 4,
+                            vertical: 2,
                           ),
                           decoration: BoxDecoration(
                             color: colors.primaryContainer.withValues(
@@ -581,13 +599,13 @@ class _FarmerSuccessStoriesState extends State<FarmerSuccessStories> {
                   ],
 
                   if (story.usedProduct.trim().isNotEmpty) ...[
-                    if (crops.isNotEmpty) const SizedBox(height: 8),
+                    if (crops.isNotEmpty) const SizedBox(height: 4),
 
                     _fieldLabel(
                       Icons.inventory_2_outlined,
                       AppLocalizations.of(context)!.storiesProductName,
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 2),
 
                     Text(
                       story.usedProduct.trim(),
@@ -599,26 +617,27 @@ class _FarmerSuccessStoriesState extends State<FarmerSuccessStories> {
                 ],
               ),
             ),
+          SizedBox(height: 5),
 
-          // WATCH VIDEO BUTTON
-          if (canPlay)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: openVideo,
-                  icon: const Icon(Icons.play_circle_outline_rounded),
-                  label: const Text('Watch Success Story'),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          // // WATCH VIDEO BUTTON
+          // if (canPlay)
+          //   Padding(
+          //     padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          //     child: SizedBox(
+          //       width: double.infinity,
+          //       child: FilledButton.icon(
+          //         onPressed: openVideo,
+          //         icon: const Icon(Icons.play_circle_outline_rounded),
+          //         label: const Text('Watch Success Story'),
+          //         style: FilledButton.styleFrom(
+          //           padding: const EdgeInsets.symmetric(vertical: 8),
+          //           shape: RoundedRectangleBorder(
+          //             borderRadius: BorderRadius.circular(12),
+          //           ),
+          //         ),
+          //       ),
+          //     ),
+          //   ),
         ],
       ),
     );
@@ -643,6 +662,7 @@ class _FarmerSuccessStoriesState extends State<FarmerSuccessStories> {
 
 class _StoryVideoPreview extends StatefulWidget {
   final String url;
+
   const _StoryVideoPreview({super.key, required this.url});
 
   @override
@@ -650,80 +670,246 @@ class _StoryVideoPreview extends StatefulWidget {
 }
 
 class _StoryVideoPreviewState extends State<_StoryVideoPreview> {
-  VideoPlayerController? _controller;
-  bool _ready = false;
-  bool _failed = false;
+  static final _thumbnailCache = <String, Future<Uint8List>>{};
+
+  Future<Uint8List>? _thumbnail;
+
+  // ==========================================
+  // YOUTUBE VIDEO ID
+  // ==========================================
+
+  String? get _youtubeId {
+    final uri = Uri.tryParse(widget.url);
+
+    if (uri == null) return null;
+
+    final host = uri.host.toLowerCase();
+
+    String? id;
+
+    if (host == 'youtu.be') {
+      id = uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
+    } else if (host == 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host == 'youtube-nocookie.com' ||
+        host.endsWith('.youtube-nocookie.com')) {
+      id = uri.queryParameters['v'];
+
+      if (id == null &&
+          uri.pathSegments.length >= 2 &&
+          const ['embed', 'shorts', 'live'].contains(uri.pathSegments.first)) {
+        id = uri.pathSegments[1];
+      }
+    }
+
+    return id != null && RegExp(r'^[a-zA-Z0-9_-]{11}$').hasMatch(id)
+        ? id
+        : null;
+  }
+
+  // ==========================================
+  // INITIALIZATION
+  // ==========================================
 
   @override
   void initState() {
     super.initState();
-    if (widget.url.isNotEmpty) _loadPreview();
+    _loadThumbnail();
   }
 
-  Future<void> _loadPreview() async {
-    final controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
-    _controller = controller;
-    try {
-      await controller.initialize();
-      if (!mounted) return;
-      // Decode a frame without starting playback or audio.
-      await controller.seekTo(Duration.zero);
-      if (mounted) setState(() => _ready = true);
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
+  @override
+  void didUpdateWidget(covariant _StoryVideoPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.url != widget.url) {
+      _loadThumbnail();
     }
   }
 
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
+  // ==========================================
+  // LOAD THUMBNAIL
+  // ==========================================
+
+  void _loadThumbnail() {
+    _thumbnail = null;
+
+    final url = widget.url.trim();
+
+    if (url.isEmpty || _youtubeId != null) {
+      return;
+    }
+
+    if (_thumbnailCache.length >= 20 && !_thumbnailCache.containsKey(url)) {
+      _thumbnailCache.remove(_thumbnailCache.keys.first);
+    }
+
+    _thumbnail = _thumbnailCache.putIfAbsent(url, () => _extractThumbnail(url));
   }
+
+  // ==========================================
+  // DOWNLOAD VIDEO AND EXTRACT THUMBNAIL
+  // ==========================================
+
+  static Future<Uint8List> _extractThumbnail(String url) async {
+    Directory? temporaryDirectory;
+
+    final client = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
+    );
+
+    try {
+      debugPrint('Farmer Success Story Video: $url');
+
+      final cache = await getTemporaryDirectory();
+
+      temporaryDirectory = await cache.createTemp('farmer_story_preview_');
+
+      final videoPath = '${temporaryDirectory.path}/video.mp4';
+
+      await client.download(url, videoPath);
+
+      final bytes = await VideoCompress.getByteThumbnail(
+        videoPath,
+        position: 0,
+        quality: 80,
+      );
+
+      if (bytes == null || bytes.isEmpty) {
+        throw StateError('Generated thumbnail is empty.');
+      }
+
+      debugPrint(
+        'Success story thumbnail generated: '
+        '${bytes.length} bytes',
+      );
+
+      return bytes;
+    } catch (error, stackTrace) {
+      _thumbnailCache.remove(url);
+
+      debugPrint('Success story thumbnail failed: $error');
+
+      debugPrintStack(stackTrace: stackTrace);
+
+      rethrow;
+    } finally {
+      client.close(force: true);
+
+      if (temporaryDirectory != null) {
+        try {
+          await temporaryDirectory.delete(recursive: true);
+        } catch (error) {
+          debugPrint('Thumbnail cache cleanup failed: $error');
+        }
+      }
+    }
+  }
+
+  // ==========================================
+  // FALLBACK UI
+  // ==========================================
+
+  Widget _fallback() {
+    final colors = Theme.of(context).colorScheme;
+
+    return ColoredBox(
+      color: colors.surfaceContainerHigh,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.videocam_outlined,
+              size: 35,
+              color: colors.onSurfaceVariant,
+            ),
+
+            const SizedBox(height: 6),
+
+            Text(
+              'Preview unavailable',
+              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // BUILD THUMBNAIL
+  // ==========================================
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final youtubeId = _youtubeId;
+
+    Widget content;
+
+    if (widget.url.trim().isEmpty) {
+      content = _fallback();
+    } else if (youtubeId != null) {
+      // YouTube thumbnail
+      content = Image.network(
+        'https://img.youtube.com/vi/$youtubeId/hqdefault.jpg',
+        width: double.infinity,
+        fit: BoxFit.cover,
+
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+        },
+
+        errorBuilder: (_, _, _) => _fallback(),
+      );
+    } else {
+      // Direct MP4 video thumbnail
+      content = FutureBuilder<Uint8List>(
+        future: _thumbnail,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return _fallback();
+          }
+
+          final bytes = snapshot.data;
+
+          if (bytes == null) {
+            return const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            );
+          }
+
+          return Image.memory(
+            bytes,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => _fallback(),
+          );
+        },
+      );
+    }
+
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(color: colors.surfaceContainerHigh),
-        if (_ready)
-          FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: _controller!.value.size.width,
-              height: _controller!.value.size.height,
-              child: VideoPlayer(_controller!),
-            ),
-          )
-        else
-          Center(
-            child: widget.url.isNotEmpty && !_failed
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: colors.primary,
-                    ),
-                  )
-                : Icon(
-                    Icons.videocam_off_outlined,
-                    color: colors.onSurfaceVariant,
-                  ),
-          ),
-        if (widget.url.isNotEmpty && (_ready || _failed))
+        content,
+
+        if (widget.url.trim().isNotEmpty)
           Center(
             child: Container(
-              padding: const EdgeInsets.all(5),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.55),
+                color: Colors.black.withValues(alpha: 0.50),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.play_arrow_rounded,
+                size: 36,
                 color: Colors.white,
-                size: 24,
               ),
             ),
           ),
