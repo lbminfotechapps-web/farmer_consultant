@@ -10,6 +10,10 @@ class LoginModel extends LoginEntity {
     required super.address,
     required super.taluka,
     required super.state,
+    super.stateId,
+    super.districtId,
+    super.talukaId,
+    super.district,
   });
 
   factory LoginModel.fromJson(Map<String, dynamic> json) {
@@ -28,6 +32,10 @@ class LoginModel extends LoginEntity {
       address: result['fld_address']?.toString() ?? '',
       taluka: result['taluka_name']?.toString() ?? '',
       state: result['state_name']?.toString() ?? '',
+      stateId: result['fld_state_id']?.toString() ?? '',
+      districtId: result['fld_dist_id']?.toString() ?? '',
+      talukaId: result['fld_taluka_id']?.toString() ?? '',
+      district: result['dist_name']?.toString() ?? '',
     );
   }
 
@@ -43,6 +51,10 @@ class LoginModel extends LoginEntity {
         'fld_address': address,
         'taluka_name': taluka,
         'state_name': state,
+        'fld_state_id': stateId,
+        'fld_dist_id': districtId,
+        'fld_taluka_id': talukaId,
+        'dist_name': district,
       },
     };
   }

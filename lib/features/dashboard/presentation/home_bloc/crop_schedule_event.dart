@@ -50,3 +50,11 @@ class UpdateNotificationStatusEvent extends CropScheduleEvent {
   @override
   List<Object> get props => [farmerId];
 }
+
+class GetSpecialistListEvent extends CropScheduleEvent {
+  final String farmerId;
+
+  const GetSpecialistListEvent({required this.farmerId});
+  @override
+  List<Object> get props => [farmerId];
+}

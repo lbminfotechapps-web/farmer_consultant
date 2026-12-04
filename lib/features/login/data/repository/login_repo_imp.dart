@@ -37,7 +37,11 @@ class LoginRepoImp implements LoginRepository {
         'fld_mobile_no': response.mobileNo,
         'fld_address': response.address,
         'taluka_name':response.taluka,
-        'state_name':response.state
+        'state_name':response.state,
+        'fld_state_id': response.stateId,
+        'fld_dist_id': response.districtId,
+        'fld_taluka_id': response.talukaId,
+        'dist_name': response.district,
       });
     }
 

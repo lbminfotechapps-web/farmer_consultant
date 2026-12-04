@@ -741,31 +741,31 @@ class _ProductDetailsState extends State<ProductDetails> {
         ),
         child: Row(
           children: [
-            // Expanded(
-            //   flex: 5,
-            //   child: SizedBox(
-            //     height: 46,
-            //     child: ElevatedButton.icon(
-            //       onPressed: () => _openProductEnquiry(context),
-            //       icon: Icon(Icons.headset_mic_outlined, size: 19),
-            //       label: FittedBox(
-            //         fit: BoxFit.scaleDown,
-            //         child: Text('Product Enquiry', style: AppTextStyles.button),
-            //       ),
-            //       style: ElevatedButton.styleFrom(
-            //         backgroundColor: context.primaryColor,
-            //         foregroundColor: context.onPrimaryColor,
-            //         elevation: 0,
-            //         textStyle: AppTextStyles.button,
-            //         shape: RoundedRectangleBorder(
-            //           borderRadius: BorderRadius.circular(12),
-            //         ),
-            //       ),
-            //     ),
-            //   ),
-            // ),
+            Expanded(
+              flex: 5,
+              child: SizedBox(
+                height: 46,
+                child: ElevatedButton.icon(
+                  onPressed: () => _openProductEnquiry(context),
+                  icon: Icon(Icons.headset_mic_outlined, size: 19),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Product Enquiry', style: AppTextStyles.button),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: context.primaryColor,
+                    foregroundColor: context.onPrimaryColor,
+                    elevation: 0,
+                    textStyle: AppTextStyles.button,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ),
 
-            // SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               flex: 3,
               child: Builder(

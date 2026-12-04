@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:farmer_consultant/features/dashboard/doman/home_entity/crop_schedule.dart';
 import 'package:farmer_consultant/features/dashboard/doman/home_entity/success_story_entity.dart';
+import 'package:farmer_consultant/features/dashboard/doman/home_entity/visit_report_entity.dart';
 import 'package:farmer_consultant/features/dashboard/doman/home_repository/crop_schedule_repository.dart';
 
 class GetCropSchedules {
@@ -29,4 +30,15 @@ class GetCropSchedules {
   Future<Response> updateNotificationStatus(String farmerId) {
     return repository.updateNotificationStatus(farmerId);
   }
+
+  Future<VisitReportEntity> getSpecialistList(
+    String farmerId,
+
+  ) {
+    return repository.getSpecialistList(
+      farmerId,
+  
+    );
+  }
+  
 }

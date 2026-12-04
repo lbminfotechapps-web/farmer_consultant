@@ -63,8 +63,11 @@ dependencies:
   video_player: ^2.14.1
   package_info_plus: ^10.2.2
   record: ^7.2.0
+  speech_to_text: ^7.5.0
   audioplayers: ^6.8.1
   path_provider: ^2.1.6
+  video_compress: ^3.1.4
+  google_maps_flutter: ^2.18.1
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4

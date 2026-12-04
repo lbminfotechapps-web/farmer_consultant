@@ -301,10 +301,13 @@ class AppLocalizationsMr extends AppLocalizations {
   String get farmAtAGlance => 'तुमच्या शेतीचा एका नजरेत आढावा';
 
   @override
+  String get specialists => 'तज्ज्ञ';
+
+  @override
   String get todaysActivities => 'आजची कामे';
 
   @override
-  String get cropSchedule => 'पीक वेळापत्रक';
+  String get cropSchedule => 'पीक सल्ला';
 
   @override
   String get viewTodaysTasks => 'आजची कामे पाहा';
@@ -348,7 +351,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get importantLinks => 'महत्त्वाचे दुवे';
 
   @override
-  String get cropAdvice => 'पीक सल्ला';
+  String get cropAdvice => 'पीक वेळापत्रक';
 
   @override
   String get gallery => 'छायाचित्रे';
@@ -640,16 +643,16 @@ class AppLocalizationsMr extends AppLocalizations {
   String get cropPlanning => 'पीक नियोजन';
 
   @override
-  String get cropScheduleLoadError => 'पीक वेळापत्रक लोड करता आले नाही. कृपया पुन्हा प्रयत्न करा.';
+  String get cropScheduleLoadError => 'पीक सल्ला लोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.';
 
   @override
   String get unableToLoadSchedules => 'या तारखेसाठी कोणतेही वेळापत्रक जोडलेले नाही.';
 
   @override
-  String get noCropSchedule => 'पीक वेळापत्रक नाही';
+  String get noCropSchedule => 'पीक सल्ला नाही';
 
   @override
-  String get noCropSchedulesAvailable => 'सध्या कोणतीही पीक वेळापत्रके उपलब्ध नाहीत.';
+  String get noCropSchedulesAvailable => 'सध्या कोणतेही पीक सल्ले उपलब्ध नाहीत.';
 
   @override
   String get hideDetails => 'तपशील लपवा';
@@ -707,8 +710,8 @@ class AppLocalizationsMr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count पीक वेळापत्रके उपलब्ध आहेत',
-      one: '1 पीक वेळापत्रक उपलब्ध आहे',
+      other: '$count पीक सल्ले उपलब्ध आहेत',
+      one: '1 पीक सल्ला उपलब्ध आहे',
     );
     return '$_temp0';
   }
@@ -818,7 +821,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get loadingMatchingSchedules => 'जुळणारी वेळापत्रके लोड होत आहेत...';
 
   @override
-  String get noSchedulesMatchFilters => 'निवडलेल्या फिल्टरशी कोणतेही पीक वेळापत्रक जुळत नाही.';
+  String get noSchedulesMatchFilters => 'निवडलेल्या फिल्टरशी कोणताही पीक सल्ला जुळत नाही.';
 
   @override
   String get scheduleTimelineHint => 'आजची वेळापत्रके सुरुवातीला दिसतात. पुढील वेळापत्रकांसाठी खाली आणि मागील वेळापत्रकांसाठी वर स्क्रोल करा.';
@@ -926,7 +929,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String noSchedulesForDate(String date) {
-    return '$date साठी कोणतीही पीक वेळापत्रके उपलब्ध नाहीत.';
+    return '$date साठी कोणतेही पीक सल्ले उपलब्ध नाहीत.';
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:farmer_consultant/features/dashboard/doman/home_entity/crop_schedule.dart';
 import 'package:farmer_consultant/features/dashboard/doman/home_entity/success_story_entity.dart';
+import 'package:farmer_consultant/features/dashboard/doman/home_entity/visit_report_entity.dart';
 
 abstract class CropScheduleRepository {
   Future<List<CropSchedule>> getCropSchedules();
@@ -13,4 +14,5 @@ abstract class CropScheduleRepository {
   );
 
   Future<Response> updateNotificationStatus(String farmerId);
+  Future<VisitReportEntity> getSpecialistList(String farmerId);
 }

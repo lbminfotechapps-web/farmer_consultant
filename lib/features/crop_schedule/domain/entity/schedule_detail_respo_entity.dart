@@ -69,6 +69,7 @@ class ScheduleByPlotEntity extends Equatable {
   final String plotName;
   final String remark;
    final String status;
+   final String outletName;
   final List<ScheduleDetailByPlotEntity> details;
 
   const ScheduleByPlotEntity({
@@ -83,6 +84,7 @@ class ScheduleByPlotEntity extends Equatable {
     required this.remark,
     required this.status,
     required this.details,
+    required this.outletName
 
   });
 
@@ -98,6 +100,7 @@ class ScheduleByPlotEntity extends Equatable {
     plotName,
     details,
     remark,
-    status
+    status,
+    outletName
   ];
 }

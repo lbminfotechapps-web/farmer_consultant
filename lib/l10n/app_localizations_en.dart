@@ -301,10 +301,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmAtAGlance => 'Your farm, at a glance';
 
   @override
+  String get specialists => 'Specialists';
+
+  @override
   String get todaysActivities => 'Today\'s Activities';
 
   @override
-  String get cropSchedule => 'Crop Schedule';
+  String get cropSchedule => 'Crop Prescription';
 
   @override
   String get viewTodaysTasks => 'View today\'s tasks';
@@ -348,7 +351,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importantLinks => 'Important Links';
 
   @override
-  String get cropAdvice => 'Crop Advice';
+  String get cropAdvice => 'Crop Schedule';
 
   @override
   String get gallery => 'Gallery';
@@ -640,16 +643,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cropPlanning => 'Crop Planning';
 
   @override
-  String get cropScheduleLoadError => 'Unable to load crop schedule. Please try again.';
+  String get cropScheduleLoadError => 'Unable to load crop prescription. Please try again.';
 
   @override
   String get unableToLoadSchedules => 'No schedules have been added for this date.';
 
   @override
-  String get noCropSchedule => 'No Crop Schedule';
+  String get noCropSchedule => 'No Crop Prescription';
 
   @override
-  String get noCropSchedulesAvailable => 'There are currently no crop schedules available.';
+  String get noCropSchedulesAvailable => 'There are currently no crop prescriptions available.';
 
   @override
   String get hideDetails => 'Hide Details';
@@ -707,8 +710,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count crop schedules available',
-      one: '1 crop schedule available',
+      other: '$count crop prescriptions available',
+      one: '1 crop prescription available',
     );
     return '$_temp0';
   }
@@ -818,7 +821,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingMatchingSchedules => 'Loading matching schedules...';
 
   @override
-  String get noSchedulesMatchFilters => 'No crop schedules match the selected filters.';
+  String get noSchedulesMatchFilters => 'No crop prescriptions match the selected filters.';
 
   @override
   String get scheduleTimelineHint => 'Today\'s schedules appear by default. Scroll down to load future schedules and up to load past schedules.';
@@ -926,7 +929,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String noSchedulesForDate(String date) {
-    return 'No crop schedules available for $date.';
+    return 'No crop prescriptions available for $date.';
   }
 
   @override

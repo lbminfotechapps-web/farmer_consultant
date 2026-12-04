@@ -1,7 +1,7 @@
 class ApiClient {
   static const String baseUrl =
-    //   "http://192.168.1.253:85/solufine_agritech/mobileapi/Mobile_app_for_businessplus_kotlin_new";
-  "https://agroaicrm.com/solufine_agritech/mobileapi/Mobile_app_for_businessplus_kotlin_new";
+      "http://192.168.1.253:85/solufine_agritech/mobileapi/Mobile_app_for_businessplus_kotlin_new";
+  // "https://agroaicrm.com/solufine_agritech/mobileapi/Mobile_app_for_businessplus_kotlin_new";
 
   static const String imageBaseUrl =
       "https://agroaicrm.com/solufine_agritech/uploads/";
@@ -9,6 +9,7 @@ class ApiClient {
   static const String imageGalleryUrl =
       "https://agroaicrm.com/solufine_agritech/uploads/gallery/";
 
+  static const String getBanner = '/get_banner';
   static const String getOtp = "/getOtp";
   static const String farmerLogin = "/farmerLogin";
   static const String getFarmerScheduleList = "/getFarmerScheduleList";
@@ -43,4 +44,10 @@ class ApiClient {
   static const String getSuccessStoriesList = "/getSuccessStoriesList";
 
   static const String updateNotificationStatus = "/updateNotificationStatus";
+  static const String addScreenshot = "/add_screenshot";
+  static const String getState = "/get_state";
+  static const String getDistrictTaluka = '/get_district_taluka';
+
+  static const String submitEnquiryDetails = '/submit_enquiry_details';
+  static const String getSpecialistList = "/getSpecialistList";
 }

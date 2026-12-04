@@ -1,7 +1,4 @@
-
 import 'package:farmer_consultant/features/crop_schedule/domain/entity/schedule_response_entity.dart';
-
-
 
 class ScheduleResponseModel extends ScheduleResponseEntity {
   const ScheduleResponseModel({
@@ -10,9 +7,7 @@ class ScheduleResponseModel extends ScheduleResponseEntity {
     required List<ScheduleModel> result,
   }) : super(result: result);
 
-  factory ScheduleResponseModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory ScheduleResponseModel.fromJson(Map<String, dynamic> json) {
     final resultJson = json['result'];
 
     return ScheduleResponseModel(
@@ -20,13 +15,12 @@ class ScheduleResponseModel extends ScheduleResponseEntity {
       message: json['message']?.toString() ?? '',
       result: resultJson is List
           ? resultJson
-              .whereType<Map>()
-              .map(
-                (item) => ScheduleModel.fromJson(
-                  Map<String, dynamic>.from(item),
-                ),
-              )
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (item) =>
+                      ScheduleModel.fromJson(Map<String, dynamic>.from(item)),
+                )
+                .toList()
           : [],
     );
   }
@@ -46,6 +40,8 @@ class ScheduleResponseModel extends ScheduleResponseEntity {
           cropId: item.cropId,
           cropName: item.cropName,
           plotName: item.plotName,
+          outlateName: item.outlateName,
+          waterQty: item.waterQty,
           details: item.details.map((detail) {
             return ScheduleDetailModel(
               remark: detail.remark,
@@ -115,8 +111,6 @@ class ScheduleDetailModel extends ScheduleDetailEntity {
   }
 }
 
-
-
 class ScheduleModel extends ScheduleEntity {
   const ScheduleModel({
     super.status,
@@ -128,6 +122,8 @@ class ScheduleModel extends ScheduleEntity {
     required super.cropId,
     required super.cropName,
     required super.plotName,
+    required super.outlateName,
+    required super.waterQty,
     required List<ScheduleDetailModel> details,
   }) : super(details: details);
 
@@ -137,23 +133,24 @@ class ScheduleModel extends ScheduleEntity {
     return ScheduleModel(
       status: json['fld_status']?.toString() ?? '',
       scheduleId: json['fld_schedule_id']?.toString() ?? '',
-      plotRegistrationId:
-          json['fld_plot_registration_id']?.toString() ?? '',
+      plotRegistrationId: json['fld_plot_registration_id']?.toString() ?? '',
       scheduleDate: json['fld_schedule_date']?.toString() ?? '',
       adminName: json['fld_adm_name']?.toString() ?? '',
       farmerName: json['fld_farmer_name']?.toString() ?? '',
       cropId: json['fld_crop_id']?.toString() ?? '',
       cropName: json['fld_crop_name']?.toString() ?? '',
       plotName: json['fld_plot_name']?.toString() ?? '',
+      outlateName: json['fld_outlet_name']?.toString() ?? '',
+      waterQty: json['fld_water_qty']?.toString() ?? '',
       details: detailsJson is List
           ? detailsJson
-              .whereType<Map>()
-              .map(
-                (item) => ScheduleDetailModel.fromJson(
-                  Map<String, dynamic>.from(item),
-                ),
-              )
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (item) => ScheduleDetailModel.fromJson(
+                    Map<String, dynamic>.from(item),
+                  ),
+                )
+                .toList()
           : [],
     );
   }

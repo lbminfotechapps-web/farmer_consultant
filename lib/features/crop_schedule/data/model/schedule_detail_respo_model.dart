@@ -44,6 +44,7 @@ class ScheduleByPlotResponseModel extends ScheduleByPlotResponseEntity {
           plotName: schedule.plotName,
           remark: schedule.remark,
           status: schedule.status,
+          outletName: schedule.outletName,
           details: schedule.details.map((detail) {
             return ScheduleDetailByPlotModel(
               scheduleDetailId: detail.scheduleDetailId,
@@ -125,6 +126,7 @@ class ScheduleByPlotModel extends ScheduleByPlotEntity {
     required super.plotName,
     required super.remark,
     required super.status,
+    required super.outletName,
     required List<ScheduleDetailByPlotModel> super.details,
   });
 
@@ -142,6 +144,7 @@ class ScheduleByPlotModel extends ScheduleByPlotEntity {
       plotName: json['fld_plot_name']?.toString() ?? '',
       remark: json['fld_remark']?.toString() ?? '',
       status: json['fld_status']?.toString() ?? '',
+      outletName: json['fld_outlet_name']?.toString() ?? '',
       details: detailsData is List
           ? detailsData
                 .whereType<Map>()
@@ -167,6 +170,7 @@ class ScheduleByPlotModel extends ScheduleByPlotEntity {
       'fld_plot_name': plotName,
       'fld_remark': remark,
       'fld_status': status,
+      'fld_outlet_name': outletName,
       'details': details.map((detail) {
         return ScheduleDetailByPlotModel(
           scheduleDetailId: detail.scheduleDetailId,

@@ -301,10 +301,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get farmAtAGlance => 'आपकी खेती, एक नज़र में';
 
   @override
+  String get specialists => 'विशेषज्ञ';
+
+  @override
   String get todaysActivities => 'आज के काम';
 
   @override
-  String get cropSchedule => 'फसल की समय-सारणी';
+  String get cropSchedule => 'फसल परामर्श';
 
   @override
   String get viewTodaysTasks => 'आज के काम देखें';
@@ -348,7 +351,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get importantLinks => 'महत्वपूर्ण लिंक';
 
   @override
-  String get cropAdvice => 'फसल सलाह';
+  String get cropAdvice => 'फसल की समय-सारणी';
 
   @override
   String get gallery => 'तस्वीरें';
@@ -640,16 +643,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cropPlanning => 'फसल योजना';
 
   @override
-  String get cropScheduleLoadError => 'फसल कार्यक्रम लोड नहीं हो सका। कृपया फिर से कोशिश करें।';
+  String get cropScheduleLoadError => 'फसल परामर्श लोड नहीं हो सका। कृपया फिर से कोशिश करें।';
 
   @override
   String get unableToLoadSchedules => 'इस तारीख के लिए कोई शेड्यूल नहीं जोड़ा गया है।';
 
   @override
-  String get noCropSchedule => 'कोई फसल कार्यक्रम नहीं है';
+  String get noCropSchedule => 'कोई फसल परामर्श नहीं है';
 
   @override
-  String get noCropSchedulesAvailable => 'फ़िलहाल कोई फसल कार्यक्रम उपलब्ध नहीं है।';
+  String get noCropSchedulesAvailable => 'फ़िलहाल कोई फसल परामर्श उपलब्ध नहीं है।';
 
   @override
   String get hideDetails => 'विवरण छिपाएँ';
@@ -707,8 +710,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count फसल कार्यक्रम उपलब्ध हैं',
-      one: '1 फसल कार्यक्रम उपलब्ध है',
+      other: '$count फसल परामर्श उपलब्ध हैं',
+      one: '1 फसल परामर्श उपलब्ध है',
     );
     return '$_temp0';
   }
@@ -818,7 +821,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadingMatchingSchedules => 'मिलते-जुलते कार्यक्रम लोड हो रहे हैं...';
 
   @override
-  String get noSchedulesMatchFilters => 'चुने गए फ़िल्टर से कोई फसल कार्यक्रम मेल नहीं खाता।';
+  String get noSchedulesMatchFilters => 'चुने गए फ़िल्टर से कोई फसल परामर्श मेल नहीं खाता।';
 
   @override
   String get scheduleTimelineHint => 'आज के कार्यक्रम अपने आप दिखाई देते हैं। आगे के कार्यक्रम देखने के लिए नीचे और पिछले कार्यक्रमों के लिए ऊपर स्क्रॉल करें।';
@@ -926,7 +929,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String noSchedulesForDate(String date) {
-    return '$date के लिए कोई फसल कार्यक्रम उपलब्ध नहीं है।';
+    return '$date के लिए कोई फसल परामर्श उपलब्ध नहीं है।';
   }
 
   @override

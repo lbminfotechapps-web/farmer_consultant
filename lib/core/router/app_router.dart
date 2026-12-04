@@ -13,8 +13,10 @@ import 'package:farmer_consultant/features/important_links/presentation/pages/im
 import 'package:farmer_consultant/features/login/presentation/pages/login_screen.dart';
 import 'package:farmer_consultant/features/login/presentation/pages/profile_screen.dart';
 import 'package:farmer_consultant/features/notification/presentation/pages/notifications.dart';
+import 'package:farmer_consultant/features/plotmeasure/plot_measurement_page.dart';
 import 'package:farmer_consultant/features/products/domain/entity/fertilizer_category_entity.dart';
 import 'package:farmer_consultant/features/products/domain/entity/fertilizer_product_entity.dart';
+import 'package:farmer_consultant/features/products/presentation/pages/enquiry_page.dart';
 import 'package:farmer_consultant/features/products/presentation/pages/product_details.dart';
 import 'package:farmer_consultant/features/products/presentation/pages/product_list.dart';
 import 'package:farmer_consultant/features/products/presentation/pages/products_screen.dart';
@@ -56,7 +58,7 @@ class AppRouter {
 
   static const String plotFinance = '/plotFinance';
   static const String farmerSuccessStories = '/farmerSuccessStories';
-
+  static const String plotmeasurement = '/plotmeasurement';
   static final GoRouter router = GoRouter(
     navigatorKey: navigatorKey,
     initialLocation: splash,
@@ -236,6 +238,26 @@ class AppRouter {
           );
         },
         // builder: (context, state) => const (),
+      ),
+
+      GoRoute(
+        path: productEnquiry,
+        name: 'productEnquiry',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+
+          final String productId = extra?['productId']?.toString() ?? '';
+
+          final String productName = extra?['productName']?.toString() ?? '';
+
+          return EnquiryPage(productId: productId, productName: productName);
+        },
+      ),
+
+      GoRoute(
+        path: plotmeasurement,
+        name: 'plotmeasurement',
+        builder: (context, state) => const PlotMeasurementPage(),
       ),
 
       StatefulShellRoute.indexedStack(
