@@ -958,53 +958,51 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Wrap(
-              spacing: 6,
-              runSpacing: 5,
-              children: [
-                _miniChip(Icons.calendar_today_outlined, schedule.scheduleDate),
-                _miniChip(
-                  Icons.inventory_2_outlined,
-                  AppLocalizations.of(
-                    context,
-                  )!.productCount(schedule.details.length),
-                ),
-                if (applied)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                  spacing: 6,
+                  runSpacing: 5,
+                  children: [
+                    _miniChip(
+                      Icons.calendar_today_outlined,
+                      schedule.scheduleDate,
                     ),
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(6),
+                    _miniChip(
+                      Icons.inventory_2_outlined,
+                      AppLocalizations.of(
+                        context,
+                      )!.productCount(schedule.details.length),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 12,
-                          color: colors.onPrimaryContainer,
+                    if (applied)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          AppLocalizations.of(context)!.scheduleCompleted,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: colors.onPrimaryContainer,
-                          ),
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(6),
                         ),
-                      ],
-                    ),
-                  ),
-              ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.check_circle_rounded,
+                              size: 12,
+                              color: colors.onPrimaryContainer,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              AppLocalizations.of(context)!.scheduleCompleted,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: colors.onPrimaryContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
-                if (schedule.outlateName.trim().isNotEmpty)
-                  DealerList(
-                    key: ValueKey(schedule.scheduleId),
-                    value: schedule.outlateName,
-                  ),
               ],
             ),
           ),
@@ -1015,6 +1013,13 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
             _detailRow(
               AppLocalizations.of(context)!.consultant,
               schedule.adminName,
+            ),
+
+            _inlineValue(
+              AppLocalizations.of(context)!.water,
+              _quantityText(schedule.waterQty, 'Ltr'),
+              Icons.water_drop_outlined,
+              const Color(0xFF0284C7),
             ),
 
             const SizedBox(height: 8),
@@ -1049,6 +1054,13 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
               )
             else
               _buildProductGroup(schedule),
+            if (schedule.outlateName.trim().isNotEmpty) ...[
+              const Divider(height: 20),
+              DealerList(
+                key: ValueKey(schedule.scheduleId),
+                value: schedule.outlateName,
+              ),
+            ],
           ],
         ),
       ),
@@ -1351,14 +1363,14 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
 
                 const SizedBox(width: 6),
 
-                Expanded(
-                  child: _inlineValue(
-                    AppLocalizations.of(context)!.water,
-                    _quantityText(product.waterQty, product.waterUnit),
-                    Icons.water_drop_outlined,
-                    const Color(0xFF0284C7),
-                  ),
-                ),
+                // Expanded(
+                //   child: _inlineValue(
+                //     AppLocalizations.of(context)!.water,
+                //     _quantityText(product.waterQty, product.waterUnit),
+                //     Icons.water_drop_outlined,
+                //     const Color(0xFF0284C7),
+                //   ),
+                // ),
               ],
             ),
           ),
@@ -1505,4 +1517,3 @@ class _CropSchedulePageState extends State<CropSchedulePage> {
     );
   }
 }
-

@@ -427,12 +427,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                                 final specialist = response.result[index];
                                 return Container(
                                   width: 185,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: colors.surface,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: colors.outlineVariant.withValues(alpha: 0.55),
+                                      color: colors.outlineVariant.withValues(
+                                        alpha: 0.55,
+                                      ),
                                     ),
                                   ),
                                   child: Row(
@@ -442,7 +447,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                                         height: 32,
                                         decoration: BoxDecoration(
                                           color: colors.primaryContainer,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                         ),
                                         child: Icon(
                                           Icons.person_outline_rounded,
@@ -453,8 +460,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             Text(
                                               specialist.adminName,
@@ -469,27 +478,39 @@ class _DashboardScreenState extends State<DashboardScreen>
                                             ),
                                             const SizedBox(height: 2),
                                             InkWell(
-                                              onTap: specialist.mobileNo.trim().isEmpty
+                                              onTap:
+                                                  specialist.mobileNo
+                                                      .trim()
+                                                      .isEmpty
                                                   ? null
-                                                  : () => _openSpecialistDialer(specialist.mobileNo),
+                                                  : () => _openSpecialistDialer(
+                                                      specialist.mobileNo,
+                                                    ),
                                               child: Row(
-                                              children: [
-                                                Icon(Icons.phone_outlined, size: 15, color: colors.primary),
-                                                const SizedBox(width: 5),
-                                                Expanded(
-                                                  child: Text(
-                                                    specialist.mobileNo,
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 13,
-                                                      fontWeight: FontWeight.w500,
-                                                      color: colors.onSurfaceVariant,
+                                                children: [
+                                                  Icon(
+                                                    Icons.phone_outlined,
+                                                    size: 15,
+                                                    color: colors.primary,
+                                                  ),
+                                                  const SizedBox(width: 5),
+                                                  Expanded(
+                                                    child: Text(
+                                                      specialist.mobileNo,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: 13,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        color: colors
+                                                            .onSurfaceVariant,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
-                                            ),
+                                                ],
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -589,7 +610,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                         () {
                           context.push(AppRouter.plotList);
                         },
-
+                    plotmeasurementTap: () {
+                      context.push(AppRouter.plotmeasurement);
+                    },
                     onQuickReferenceTap: () {
                       context.push(AppRouter.quickReferance);
                     },

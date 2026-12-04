@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farmer_consultant/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DealerList extends StatefulWidget {
@@ -24,11 +25,7 @@ class DealerListState extends State<DealerList> {
 
     final colors = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context).languageCode;
-    final label = switch (locale) {
-      'hi' => 'विक्रेता',
-      'mr' => 'विक्रेते',
-      _ => 'Dealers',
-    };
+    final label = AppLocalizations.of(context)!.nearDealers;
     final more = switch (locale) {
       'hi' => 'और दिखाएं',
       'mr' => 'अधिक दाखवा',
@@ -44,10 +41,8 @@ class DealerListState extends State<DealerList> {
 
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.onSurface)),
           for (final dealer in visibleDealers)
@@ -55,11 +50,12 @@ class DealerListState extends State<DealerList> {
               final match = RegExp(r'^(.*?)\s*\(([^()]*)\)\s*$').firstMatch(dealer);
               final name = match?.group(1)?.trim() ?? dealer;
               final phone = match?.group(2)?.trim() ?? '';
-              return Wrap(
-                spacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              return Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
+                  Expanded(child: Text(name, style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant))),
                   if (phone.isNotEmpty)
                     InkWell(
                       onTap: () async {
@@ -78,6 +74,7 @@ class DealerListState extends State<DealerList> {
                       child: Text(phone, style: TextStyle(fontSize: 11, color: colors.primary, decoration: TextDecoration.underline)),
                     ),
                 ],
+                ),
               );
             }),
           if (dealers.length > 2)

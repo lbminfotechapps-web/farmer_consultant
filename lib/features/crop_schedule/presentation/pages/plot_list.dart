@@ -471,8 +471,7 @@ class _PlotCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'Plot Fincance',
-                      //  AppLocalizations.of(context)!.schedule,
+                      AppLocalizations.of(context)!.financeTitle,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

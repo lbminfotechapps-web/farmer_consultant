@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:intl/intl.dart';
+import 'package:speech_to_text/speech_to_text.dart' as speech;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PlotFinanceScreen extends StatefulWidget {
@@ -571,15 +572,9 @@ class _PlotFinanceScreenState extends State<PlotFinanceScreen>
                           _fieldLabel(l10n.financeRemark),
                           const SizedBox(height: 7),
 
-                          TextFormField(
+                          _DictatedRemarkField(
                             onChanged: (value) => remarkInput = value,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) =>
-                                FocusScope.of(dialogContext).unfocus(),
                             style: _compactStyle(context.appTextStyles.input),
-                            maxLines: 3,
-                            maxLength: 200,
-                            textCapitalization: TextCapitalization.sentences,
                             decoration: InputDecoration(
                               hintText: isRevenue
                                   ? l10n.financeRevenueHint
@@ -590,12 +585,7 @@ class _PlotFinanceScreenState extends State<PlotFinanceScreen>
                               enabledBorder: _fieldBorder(),
                               focusedBorder: _fieldBorder(color: primary),
                             ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return l10n.financeEnterRemark;
-                              }
-                              return null;
-                            },
+                            requiredMessage: l10n.financeEnterRemark,
                           ),
                         ],
                       ),
@@ -1283,6 +1273,113 @@ class _PlotFinanceScreenState extends State<PlotFinanceScreen>
           ),
         ),
       ],
+    );
+  }
+}
+
+class _DictatedRemarkField extends StatefulWidget {
+  const _DictatedRemarkField({required this.onChanged, required this.style, required this.decoration, required this.requiredMessage});
+
+  final ValueChanged<String> onChanged;
+  final TextStyle style;
+  final InputDecoration decoration;
+  final String requiredMessage;
+
+  @override
+  State<_DictatedRemarkField> createState() => _DictatedRemarkFieldState();
+}
+
+class _DictatedRemarkFieldState extends State<_DictatedRemarkField> {
+  final _controller = TextEditingController();
+  final _speech = speech.SpeechToText();
+  bool _listening = false;
+  bool _starting = false;
+
+  @override
+  void dispose() {
+    _speech.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle() async {
+    if (_starting) return;
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    setState(() => _starting = true);
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (mounted && (status == 'done' || status == 'notListening')) {
+            setState(() => _listening = false);
+          }
+        },
+        onError: (_) {
+          if (mounted) setState(() => _listening = false);
+        },
+      );
+      if (!mounted) return;
+      if (!available) {
+        final message = switch (Localizations.localeOf(context).languageCode) {
+          'hi' => 'वॉइस इनपुट उपलब्ध नहीं है। माइक्रोफ़ोन की अनुमति जांचें।',
+          'mr' => 'व्हॉइस इनपुट उपलब्ध नाही. मायक्रोफोनची परवानगी तपासा.',
+          _ => 'Voice input is unavailable. Check microphone permission.',
+        };
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        return;
+      }
+      final existing = _controller.text.trim();
+      final prefix = existing.isEmpty ? '' : '$existing ';
+      final language = Localizations.localeOf(context).languageCode;
+      final locales = await _speech.locales();
+      if (!mounted) return;
+      final matches = locales.where((locale) => locale.localeId.toLowerCase().startsWith('${language.toLowerCase()}_') || locale.localeId.toLowerCase() == language.toLowerCase());
+      setState(() => _listening = true);
+      await _speech.listen(
+        localeId: matches.isEmpty ? null : matches.first.localeId,
+        listenOptions: speech.SpeechListenOptions(
+          pauseFor: const Duration(seconds: 3),
+          listenFor: const Duration(seconds: 60),
+        ),
+        onResult: (result) {
+          if (!mounted) return;
+          final text = '$prefix${result.recognizedWords}';
+          final limited = text.characters.take(200).toString();
+          _controller.value = TextEditingValue(text: limited, selection: TextSelection.collapsed(offset: limited.length));
+          widget.onChanged(limited);
+        },
+      );
+    } catch (_) {
+      if (mounted) setState(() => _listening = false);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    final tooltip = switch (language) {
+      'hi' => _listening ? 'सुनना बंद करें' : 'बोलकर टिप्पणी लिखें',
+      'mr' => _listening ? 'ऐकणे थांबवा' : 'बोलून शेरा लिहा',
+      _ => _listening ? 'Stop listening' : 'Dictate remark',
+    };
+    return TextFormField(
+      controller: _controller,
+      onChanged: widget.onChanged,
+      style: widget.style,
+      maxLines: 3,
+      maxLength: 200,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: widget.decoration.copyWith(suffixIcon: IconButton(
+        tooltip: tooltip,
+        onPressed: _starting ? null : _toggle,
+        icon: Icon(_listening ? Icons.stop_circle_outlined : Icons.mic_none_rounded),
+      )),
+      validator: (value) => value == null || value.trim().isEmpty ? widget.requiredMessage : null,
     );
   }
 }

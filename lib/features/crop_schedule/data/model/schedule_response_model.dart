@@ -41,6 +41,7 @@ class ScheduleResponseModel extends ScheduleResponseEntity {
           cropName: item.cropName,
           plotName: item.plotName,
           outlateName: item.outlateName,
+          waterQty: item.waterQty,
           details: item.details.map((detail) {
             return ScheduleDetailModel(
               remark: detail.remark,
@@ -122,6 +123,7 @@ class ScheduleModel extends ScheduleEntity {
     required super.cropName,
     required super.plotName,
     required super.outlateName,
+    required super.waterQty,
     required List<ScheduleDetailModel> details,
   }) : super(details: details);
 
@@ -139,6 +141,7 @@ class ScheduleModel extends ScheduleEntity {
       cropName: json['fld_crop_name']?.toString() ?? '',
       plotName: json['fld_plot_name']?.toString() ?? '',
       outlateName: json['fld_outlet_name']?.toString() ?? '',
+      waterQty: json['fld_water_qty']?.toString() ?? '',
       details: detailsJson is List
           ? detailsJson
                 .whereType<Map>()

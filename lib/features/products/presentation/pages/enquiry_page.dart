@@ -7,6 +7,7 @@ import 'package:farmer_consultant/features/products/presentation/bloc/product_ev
 import 'package:farmer_consultant/features/products/presentation/bloc/product_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:speech_to_text/speech_to_text.dart' as speech;
 
 class EnquiryPage extends StatefulWidget {
   final String productId;
@@ -40,6 +41,9 @@ class _EnquiryPageState extends State<EnquiryPage> {
   final TextEditingController _addressController = TextEditingController();
 
   final TextEditingController _messageController = TextEditingController();
+  final _speech = speech.SpeechToText();
+  bool _listening = false;
+  bool _startingSpeech = false;
 
   // ============================================================
   // SELECTED VALUES
@@ -108,6 +112,7 @@ class _EnquiryPageState extends State<EnquiryPage> {
 
   @override
   void dispose() {
+    _speech.cancel();
     _nameController.dispose();
     _mobileController.dispose();
     _emailController.dispose();
@@ -534,12 +539,87 @@ class _EnquiryPageState extends State<EnquiryPage> {
       hintText: 'Write your enquiry here...',
       labelText: 'Message / Remark *',
       prefixIcon: Icons.chat_bubble_outline_rounded,
-      suffixIcon: null,
+      suffixIcon: _listening
+          ? Icons.stop_circle_outlined
+          : Icons.mic_none_rounded,
+      onSuffixIconTap: _startingSpeech ? null : _toggleSpeech,
       keyboardType: TextInputType.multiline,
       maxLines: 5,
       maxLength: 500,
       validator: _validateMessage,
     );
+  }
+
+  Future<void> _toggleSpeech() async {
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    setState(() => _startingSpeech = true);
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (mounted && (status == 'done' || status == 'notListening')) {
+            setState(() => _listening = false);
+          }
+        },
+        onError: (_) {
+          if (mounted) setState(() => _listening = false);
+        },
+      );
+      if (!mounted) return;
+      if (!available) {
+        final message = switch (Localizations.localeOf(context).languageCode) {
+          'hi' => 'वॉइस इनपुट उपलब्ध नहीं है। माइक्रोफ़ोन की अनुमति जांचें।',
+          'mr' => 'व्हॉइस इनपुट उपलब्ध नाही. मायक्रोफोनची परवानगी तपासा.',
+          _ => 'Voice input is unavailable. Check microphone permission.',
+        };
+        _showMessage(message, isError: true);
+        return;
+      }
+      final existing = _messageController.text.trim();
+      final prefix = existing.isEmpty ? '' : '$existing ';
+      final language = Localizations.localeOf(
+        context,
+      ).languageCode.toLowerCase();
+      final locales = await _speech.locales();
+      if (!mounted) return;
+      final matches = locales.where((locale) {
+        final id = locale.localeId.toLowerCase();
+        return id == language ||
+            id.startsWith('${language}_') ||
+            id.startsWith('$language-');
+      });
+      setState(() => _listening = true);
+      await _speech.listen(
+        localeId: matches.isEmpty ? null : matches.first.localeId,
+        listenOptions: speech.SpeechListenOptions(
+          pauseFor: const Duration(seconds: 3),
+          listenFor: const Duration(seconds: 60),
+        ),
+        onResult: (result) {
+          if (!mounted) return;
+          final text = '$prefix${result.recognizedWords}'.characters
+              .take(500)
+              .toString();
+          _messageController.value = TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          );
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _listening = false);
+        _showMessage(
+          'Voice input is unavailable. Please try again.',
+          isError: true,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _startingSpeech = false);
+    }
   }
 
   // ============================================================

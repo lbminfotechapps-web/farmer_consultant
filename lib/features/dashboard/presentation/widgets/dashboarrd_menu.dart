@@ -25,6 +25,7 @@ class DashboardMenu extends StatelessWidget {
   final VoidCallback? onMyPlotsTap;
   final VoidCallback? onQuickReferenceTap;
   final VoidCallback? onNearDealersTap;
+  final VoidCallback? plotmeasurementTap;
   final VoidCallback? onContactUsTap;
   final VoidCallback? onImportantLinksTap;
   final VoidCallback? onSocialMediaTap;
@@ -39,6 +40,7 @@ class DashboardMenu extends StatelessWidget {
     this.onMyPlotsTap,
     this.onQuickReferenceTap,
     this.onNearDealersTap,
+    this.plotmeasurementTap,
     this.onContactUsTap,
     this.onImportantLinksTap,
     this.onSocialMediaTap,
@@ -79,6 +81,13 @@ class DashboardMenu extends StatelessWidget {
         iconColor: const Color(0xFF0284C7),
         backgroundColor: const Color(0xFFE0F2FE),
         onTap: onWeatherTap,
+      ),
+       QuickAccessItem(
+        title: 'Plot Measurement',
+        icon: Icons.scale_outlined,
+        iconColor: const Color.fromARGB(255, 229, 205, 70),
+        backgroundColor: const Color(0xFFE0E7FF),
+        onTap: plotmeasurementTap,
       ),
       QuickAccessItem(
         title: strings.importantLinks,
